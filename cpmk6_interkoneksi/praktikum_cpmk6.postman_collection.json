@@ -1,0 +1,211 @@
+{
+  "info": {
+    "name": "Praktikum CPMK-6 - ElektroMart (Monolitik vs Microservis)",
+    "description": "Ubah variabel base_url ke http://127.0.0.1:8000 (Monolitik) atau http://127.0.0.1:8080 (Gateway Microservis) untuk membandingkan kedua arsitektur dengan kontrak API yang sama.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0 - Gateway Health Check (Khusus Microservis)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{gateway_url}}/gateway/health", "host": ["{{gateway_url}}"], "path": ["gateway", "health"] }
+      }
+    },
+    {
+      "name": "1 - Login Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login admin berhasil', function () { pm.response.to.have.status(200); });",
+              "pm.environment.set('token_admin', pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "username", "value": "admin", "type": "text" },
+            { "key": "password", "value": "AdminMart!2026", "type": "text" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/auth/token", "host": ["{{base_url}}"], "path": ["auth", "token"] }
+      }
+    },
+    {
+      "name": "2 - Login Supplier 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login supplier1 berhasil', function () { pm.response.to.have.status(200); });",
+              "pm.environment.set('token_supplier1', pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "username", "value": "supplier1", "type": "text" },
+            { "key": "password", "value": "Supplier1!2026", "type": "text" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/auth/token", "host": ["{{base_url}}"], "path": ["auth", "token"] }
+      }
+    },
+    {
+      "name": "3 - Login Buyer 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login buyer1 berhasil', function () { pm.response.to.have.status(200); });",
+              "pm.environment.set('token_buyer1', pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "username", "value": "buyer1", "type": "text" },
+            { "key": "password", "value": "Buyer1!2026", "type": "text" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/auth/token", "host": ["{{base_url}}"], "path": ["auth", "token"] }
+      }
+    },
+    {
+      "name": "4 - Login Buyer 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login buyer2 berhasil', function () { pm.response.to.have.status(200); });",
+              "pm.environment.set('token_buyer2', pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "username", "value": "buyer2", "type": "text" },
+            { "key": "password", "value": "Buyer2!2026", "type": "text" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/auth/token", "host": ["{{base_url}}"], "path": ["auth", "token"] }
+      }
+    },
+    {
+      "name": "5 - Lihat Katalog Produk (Buyer 1)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_buyer1}}", "type": "string" }] },
+        "method": "GET",
+        "url": { "raw": "{{base_url}}/products", "host": ["{{base_url}}"], "path": ["products"] }
+      }
+    },
+    {
+      "name": "6 - Tambah Produk Baru (Supplier 1)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_supplier1}}", "type": "string" }] },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"ALAT-099\",\n  \"name\": \"Osiloskop Portable 100MHz\",\n  \"category\": \"Alat ukur\",\n  \"price\": 1250000,\n  \"stock\": 4\n}"
+        },
+        "url": { "raw": "{{base_url}}/products", "host": ["{{base_url}}"], "path": ["products"] }
+      }
+    },
+    {
+      "name": "7 - Buat Order Sukses (Buyer 1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order berhasil dibuat', function () { pm.response.to.have.status(201); });",
+              "pm.environment.set('last_order_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_buyer1}}", "type": "string" }] },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 1 },\n    { \"product_id\": 2, \"quantity\": 2 }\n  ]\n}"
+        },
+        "url": { "raw": "{{base_url}}/orders", "host": ["{{base_url}}"], "path": ["orders"] }
+      }
+    },
+    {
+      "name": "8 - Order Stok Tidak Cukup (Harus 409)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_buyer1}}", "type": "string" }] },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 999 }\n  ]\n}"
+        },
+        "url": { "raw": "{{base_url}}/orders", "host": ["{{base_url}}"], "path": ["orders"] }
+      }
+    },
+    {
+      "name": "9 - Buyer 2 Coba Akses Order Buyer 1 (Harus 403)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_buyer2}}", "type": "string" }] },
+        "method": "GET",
+        "url": { "raw": "{{base_url}}/orders/{{last_order_id}}", "host": ["{{base_url}}"], "path": ["orders", "{{last_order_id}}"] }
+      }
+    },
+    {
+      "name": "10 - Gateway Order Detail Aggregation (Khusus Microservis)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_buyer1}}", "type": "string" }] },
+        "method": "GET",
+        "url": { "raw": "{{gateway_url}}/gateway/orders/{{last_order_id}}/detail", "host": ["{{gateway_url}}"], "path": ["gateway", "orders", "{{last_order_id}}", "detail"] }
+      }
+    },
+    {
+      "name": "11 - Simulasi Saga Compensating Rollback (Khusus Microservis)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_buyer1}}", "type": "string" }] },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Simulate-Failure", "value": "true" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 1 }\n  ]\n}"
+        },
+        "url": { "raw": "{{gateway_url}}/orders", "host": ["{{gateway_url}}"], "path": ["orders"] }
+      }
+    }
+  ]
+}

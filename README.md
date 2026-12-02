@@ -4,6 +4,7 @@ Repositori ini memuat materi dan proyek praktikum berbasis Python untuk mata kul
 
 - `cpmk4_fastapi/` — CRUD REST API sensor dengan FastAPI, SQLModel, dan SQLite.
 - `cpmk5_jwt/` — REST API sensor dengan autentikasi JWT, role, dan contoh request Postman.
+- `cpmk6_interkoneksi/` — Studi kasus ElektroMart memodelkan arsitektur Monolitik vs Microservis (Identity, Catalog, Order, API Gateway, Saga, dan Fault Isolation).
 
 Setiap folder memiliki README dan `requirements.txt` masing-masing. File `.env`, database lokal, virtualenv, cache Python, dan log dikecualikan dari Git.
 
